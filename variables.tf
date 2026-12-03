@@ -362,6 +362,134 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.querystring_caching_behaviour == null || (contains(["BypassCaching", "IgnoreQueryString", "NotSet", "UseQueryString"], v.querystring_caching_behaviour))
+      )
+    ])
+    error_message = "must be one of: BypassCaching, IgnoreQueryString, NotSet, UseQueryString"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.geo_filter == null || alltrue([for item in v.geo_filter : (contains(["Allow", "Block"], item.action))])
+      )
+    ])
+    error_message = "must be one of: Allow, Block"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.optimization_type == null || (contains(["DynamicSiteAcceleration", "GeneralMediaStreaming", "GeneralWebDelivery", "LargeFileDownload", "VideoOnDemandMediaStreaming"], v.optimization_type))
+      )
+    ])
+    error_message = "must be one of: DynamicSiteAcceleration, GeneralMediaStreaming, GeneralWebDelivery, LargeFileDownload, VideoOnDemandMediaStreaming"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.cache_expiration_action == null || (contains(["BypassCache", "Override", "SetIfMissing"], v.global_delivery_rule.cache_expiration_action.behavior)))
+      )
+    ])
+    error_message = "must be one of: BypassCache, Override, SetIfMissing"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.cache_expiration_action == null || (v.global_delivery_rule.cache_expiration_action.duration == null || (can(regex("^(\\d+\\.)?([0-1][0-9]|[2][0-3]):[0-5][0-9]:[0-5][0-9]$", v.global_delivery_rule.cache_expiration_action.duration)))))
+      )
+    ])
+    error_message = "the Cache duration must be in this format [d.]hh:mm:ss"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.cache_key_query_string_action == null || (contains(["Exclude", "ExcludeAll", "Include", "IncludeAll"], v.global_delivery_rule.cache_key_query_string_action.behavior)))
+      )
+    ])
+    error_message = "must be one of: Exclude, ExcludeAll, Include, IncludeAll"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.modify_request_header_action == null || alltrue([for item in v.global_delivery_rule.modify_request_header_action : (contains(["Append", "Delete", "Overwrite"], item.action))]))
+      )
+    ])
+    error_message = "must be one of: Append, Delete, Overwrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.modify_response_header_action == null || alltrue([for item in v.global_delivery_rule.modify_response_header_action : (contains(["Append", "Delete", "Overwrite"], item.action))]))
+      )
+    ])
+    error_message = "must be one of: Append, Delete, Overwrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.url_redirect_action == null || (contains(["Found", "Moved", "PermanentRedirect", "TemporaryRedirect"], v.global_delivery_rule.url_redirect_action.redirect_type)))
+      )
+    ])
+    error_message = "must be one of: Found, Moved, PermanentRedirect, TemporaryRedirect"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.url_redirect_action == null || (v.global_delivery_rule.url_redirect_action.protocol == null || (contains(["Http", "Https", "MatchRequest"], v.global_delivery_rule.url_redirect_action.protocol))))
+      )
+    ])
+    error_message = "must be one of: Http, Https, MatchRequest"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.url_redirect_action == null || (v.global_delivery_rule.url_redirect_action.path == null || (can(regex("^(/.*)?$", v.global_delivery_rule.url_redirect_action.path)))))
+      )
+    ])
+    error_message = "the Url Redirect Path must start with a slash"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.url_redirect_action == null || (v.global_delivery_rule.url_redirect_action.fragment == null || (can(regex("^([^#].*)?$", v.global_delivery_rule.url_redirect_action.fragment)))))
+      )
+    ])
+    error_message = "the Url Fragment must not start with a hash."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.url_rewrite_action == null || (can(regex("^/[^\n]{0,259}$", v.global_delivery_rule.url_rewrite_action.source_pattern))))
+      )
+    ])
+    error_message = "the Url Rewrite Source Pattern must start with a slash and can not have more than 260 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.global_delivery_rule == null || (v.global_delivery_rule.url_rewrite_action == null || (can(regex("^/[^\n]{0,259}$", v.global_delivery_rule.url_rewrite_action.destination))))
+      )
+    ])
+    error_message = "the Url Rewrite Destination must start with a slash and can not have more than 260 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (can(regex("^[a-zA-Z][a-zA-Z0-9]*$", item.name)))])
+      )
+    ])
+    error_message = "the Delivery Rule Name must start with a letter any may only contain letters and numbers"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.order >= 1)])
       )
     ])
@@ -378,10 +506,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cookies_condition == null || alltrue([for item in item.cookies_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cookies_condition == null || alltrue([for item in item.cookies_condition : (item.match_values == null || (alltrue([for x in item.match_values : length(trimspace(x)) > 0])))]))])
       )
     ])
     error_message = "must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cookies_condition == null || alltrue([for item in item.cookies_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
   }
   validation {
     condition = alltrue([
@@ -426,10 +570,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.post_arg_condition == null || alltrue([for item in item.post_arg_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.post_arg_condition == null || alltrue([for item in item.post_arg_condition : (item.match_values == null || (alltrue([for x in item.match_values : length(trimspace(x)) > 0])))]))])
       )
     ])
     error_message = "must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.post_arg_condition == null || alltrue([for item in item.post_arg_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.query_string_condition == null || alltrue([for item in item.query_string_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
   }
   validation {
     condition = alltrue([
@@ -442,10 +610,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.query_string_condition == null || alltrue([for item in item.query_string_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.remote_address_condition == null || alltrue([for item in item.remote_address_condition : (contains(["Any", "GeoMatch", "IPMatch"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, GeoMatch, IPMatch"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.remote_address_condition == null || alltrue([for item in item.remote_address_condition : (item.match_values == null || (alltrue([for x in item.match_values : length(trimspace(x)) > 0])))]))])
       )
     ])
     error_message = "must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_body_condition == null || alltrue([for item in item.request_body_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
   }
   validation {
     condition = alltrue([
@@ -458,6 +650,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_body_condition == null || alltrue([for item in item.request_body_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_header_condition == null || alltrue([for item in item.request_header_condition : (length(trimspace(item.selector)) > 0)]))])
       )
     ])
@@ -466,10 +666,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_header_condition == null || alltrue([for item in item.request_header_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_header_condition == null || alltrue([for item in item.request_header_condition : (item.match_values == null || (alltrue([for x in item.match_values : length(trimspace(x)) > 0])))]))])
       )
     ])
     error_message = "must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_header_condition == null || alltrue([for item in item.request_header_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
   }
   validation {
     condition = alltrue([
@@ -506,10 +722,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_uri_condition == null || alltrue([for item in item.request_uri_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_uri_condition == null || alltrue([for item in item.request_uri_condition : (item.match_values == null || (alltrue([for x in item.match_values : length(trimspace(x)) > 0])))]))])
       )
     ])
     error_message = "must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_uri_condition == null || alltrue([for item in item.request_uri_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_extension_condition == null || alltrue([for item in item.url_file_extension_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
   }
   validation {
     condition = alltrue([
@@ -522,10 +762,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_extension_condition == null || alltrue([for item in item.url_file_extension_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_name_condition == null || alltrue([for item in item.url_file_name_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_name_condition == null || alltrue([for item in item.url_file_name_condition : (item.match_values == null || (alltrue([for x in item.match_values : length(trimspace(x)) > 0])))]))])
       )
     ])
     error_message = "must not be empty or only whitespace"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_name_condition == null || alltrue([for item in item.url_file_name_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_path_condition == null || alltrue([for item in item.url_path_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual", "RegEx", "Wildcard"], item.operator))]))])
+      )
+    ])
+    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, RegEx, Wildcard"
   }
   validation {
     condition = alltrue([
@@ -538,11 +810,107 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_path_condition == null || alltrue([for item in item.url_path_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
+      )
+    ])
+    error_message = "must be one of: Lowercase, Uppercase"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cache_expiration_action == null || (contains(["BypassCache", "Override", "SetIfMissing"], item.cache_expiration_action.behavior)))])
+      )
+    ])
+    error_message = "must be one of: BypassCache, Override, SetIfMissing"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cache_expiration_action == null || (item.cache_expiration_action.duration == null || (can(regex("^(\\d+\\.)?([0-1][0-9]|[2][0-3]):[0-5][0-9]:[0-5][0-9]$", item.cache_expiration_action.duration)))))])
+      )
+    ])
+    error_message = "the Cache duration must be in this format [d.]hh:mm:ss"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cache_key_query_string_action == null || (contains(["Exclude", "ExcludeAll", "Include", "IncludeAll"], item.cache_key_query_string_action.behavior)))])
+      )
+    ])
+    error_message = "must be one of: Exclude, ExcludeAll, Include, IncludeAll"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.modify_request_header_action == null || alltrue([for item in item.modify_request_header_action : (contains(["Append", "Delete", "Overwrite"], item.action))]))])
+      )
+    ])
+    error_message = "must be one of: Append, Delete, Overwrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.modify_response_header_action == null || alltrue([for item in item.modify_response_header_action : (contains(["Append", "Delete", "Overwrite"], item.action))]))])
+      )
+    ])
+    error_message = "must be one of: Append, Delete, Overwrite"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_redirect_action == null || (contains(["Found", "Moved", "PermanentRedirect", "TemporaryRedirect"], item.url_redirect_action.redirect_type)))])
+      )
+    ])
+    error_message = "must be one of: Found, Moved, PermanentRedirect, TemporaryRedirect"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_redirect_action == null || (item.url_redirect_action.protocol == null || (contains(["Http", "Https", "MatchRequest"], item.url_redirect_action.protocol))))])
+      )
+    ])
+    error_message = "must be one of: Http, Https, MatchRequest"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_redirect_action == null || (item.url_redirect_action.path == null || (can(regex("^(/.*)?$", item.url_redirect_action.path)))))])
+      )
+    ])
+    error_message = "the Url Redirect Path must start with a slash"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_redirect_action == null || (item.url_redirect_action.fragment == null || (can(regex("^([^#].*)?$", item.url_redirect_action.fragment)))))])
+      )
+    ])
+    error_message = "the Url Fragment must not start with a hash."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_rewrite_action == null || (can(regex("^/[^\n]{0,259}$", item.url_rewrite_action.source_pattern))))])
+      )
+    ])
+    error_message = "the Url Rewrite Source Pattern must start with a slash and can not have more than 260 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
+        v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_rewrite_action == null || (can(regex("^/[^\n]{0,259}$", item.url_rewrite_action.destination))))])
+      )
+    ])
+    error_message = "the Url Rewrite Destination must start with a slash and can not have more than 260 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 52 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
