@@ -148,6 +148,11 @@ Optional:
             - destination (required)
             - preserve_unmatched_path (optional)
             - source_pattern (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -325,6 +330,12 @@ EOT
         preserve_unmatched_path = optional(bool)
         source_pattern          = string
       }))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
