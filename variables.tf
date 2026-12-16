@@ -349,6 +349,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cdn_endpoints : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cdn_endpoints : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -384,7 +392,7 @@ EOT
         v.querystring_caching_behaviour == null || (contains(["BypassCaching", "IgnoreQueryString", "NotSet", "UseQueryString"], v.querystring_caching_behaviour))
       )
     ])
-    error_message = "must be one of: BypassCaching, IgnoreQueryString, NotSet, UseQueryString"
+    error_message = "must be one of: \"BypassCaching\", \"IgnoreQueryString\", \"NotSet\", \"UseQueryString\""
   }
   validation {
     condition = alltrue([
@@ -392,7 +400,7 @@ EOT
         v.geo_filter == null || alltrue([for item in v.geo_filter : (contains(["Allow", "Block"], item.action))])
       )
     ])
-    error_message = "must be one of: Allow, Block"
+    error_message = "must be one of: \"Allow\", \"Block\""
   }
   validation {
     condition = alltrue([
@@ -400,7 +408,7 @@ EOT
         v.optimization_type == null || (contains(["DynamicSiteAcceleration", "GeneralMediaStreaming", "GeneralWebDelivery", "LargeFileDownload", "VideoOnDemandMediaStreaming"], v.optimization_type))
       )
     ])
-    error_message = "must be one of: DynamicSiteAcceleration, GeneralMediaStreaming, GeneralWebDelivery, LargeFileDownload, VideoOnDemandMediaStreaming"
+    error_message = "must be one of: \"DynamicSiteAcceleration\", \"GeneralMediaStreaming\", \"GeneralWebDelivery\", \"LargeFileDownload\", \"VideoOnDemandMediaStreaming\""
   }
   validation {
     condition = alltrue([
@@ -408,7 +416,7 @@ EOT
         v.global_delivery_rule == null || (v.global_delivery_rule.cache_expiration_action == null || (contains(["BypassCache", "Override", "SetIfMissing"], v.global_delivery_rule.cache_expiration_action.behavior)))
       )
     ])
-    error_message = "must be one of: BypassCache, Override, SetIfMissing"
+    error_message = "must be one of: \"BypassCache\", \"Override\", \"SetIfMissing\""
   }
   validation {
     condition = alltrue([
@@ -424,7 +432,7 @@ EOT
         v.global_delivery_rule == null || (v.global_delivery_rule.cache_key_query_string_action == null || (contains(["Exclude", "ExcludeAll", "Include", "IncludeAll"], v.global_delivery_rule.cache_key_query_string_action.behavior)))
       )
     ])
-    error_message = "must be one of: Exclude, ExcludeAll, Include, IncludeAll"
+    error_message = "must be one of: \"Exclude\", \"ExcludeAll\", \"Include\", \"IncludeAll\""
   }
   validation {
     condition = alltrue([
@@ -432,7 +440,7 @@ EOT
         v.global_delivery_rule == null || (v.global_delivery_rule.modify_request_header_action == null || alltrue([for item in v.global_delivery_rule.modify_request_header_action : (contains(["Append", "Delete", "Overwrite"], item.action))]))
       )
     ])
-    error_message = "must be one of: Append, Delete, Overwrite"
+    error_message = "must be one of: \"Append\", \"Delete\", \"Overwrite\""
   }
   validation {
     condition = alltrue([
@@ -440,7 +448,7 @@ EOT
         v.global_delivery_rule == null || (v.global_delivery_rule.modify_response_header_action == null || alltrue([for item in v.global_delivery_rule.modify_response_header_action : (contains(["Append", "Delete", "Overwrite"], item.action))]))
       )
     ])
-    error_message = "must be one of: Append, Delete, Overwrite"
+    error_message = "must be one of: \"Append\", \"Delete\", \"Overwrite\""
   }
   validation {
     condition = alltrue([
@@ -448,7 +456,7 @@ EOT
         v.global_delivery_rule == null || (v.global_delivery_rule.url_redirect_action == null || (contains(["Found", "Moved", "PermanentRedirect", "TemporaryRedirect"], v.global_delivery_rule.url_redirect_action.redirect_type)))
       )
     ])
-    error_message = "must be one of: Found, Moved, PermanentRedirect, TemporaryRedirect"
+    error_message = "must be one of: \"Found\", \"Moved\", \"PermanentRedirect\", \"TemporaryRedirect\""
   }
   validation {
     condition = alltrue([
@@ -456,7 +464,7 @@ EOT
         v.global_delivery_rule == null || (v.global_delivery_rule.url_redirect_action == null || (v.global_delivery_rule.url_redirect_action.protocol == null || (contains(["Http", "Https", "MatchRequest"], v.global_delivery_rule.url_redirect_action.protocol))))
       )
     ])
-    error_message = "must be one of: Http, Https, MatchRequest"
+    error_message = "must be one of: \"Http\", \"Https\", \"MatchRequest\""
   }
   validation {
     condition = alltrue([
@@ -520,7 +528,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cookies_condition == null || alltrue([for item in item.cookies_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -536,7 +544,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cookies_condition == null || alltrue([for item in item.cookies_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -544,7 +552,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.http_version_condition == null || alltrue([for item in item.http_version_condition : (item.operator == null || (contains(["Equal"], item.operator)))]))])
       )
     ])
-    error_message = "must be one of: Equal"
+    error_message = "must be one of: \"Equal\""
   }
   validation {
     condition = alltrue([
@@ -552,7 +560,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.http_version_condition == null || alltrue([for item in item.http_version_condition : (alltrue([for x in item.match_values : contains(["0.9", "1.0", "1.1", "2.0"], x)]))]))])
       )
     ])
-    error_message = "must be one of: 0.9, 1.0, 1.1, 2.0"
+    error_message = "must be one of: \"0.9\", \"1.0\", \"1.1\", \"2.0\""
   }
   validation {
     condition = alltrue([
@@ -560,7 +568,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.device_condition == null || (item.device_condition.operator == null || (contains(["Equal"], item.device_condition.operator))))])
       )
     ])
-    error_message = "must be one of: Equal"
+    error_message = "must be one of: \"Equal\""
   }
   validation {
     condition = alltrue([
@@ -568,7 +576,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.device_condition == null || (alltrue([for x in item.device_condition.match_values : contains(["Desktop", "Mobile"], x)])))])
       )
     ])
-    error_message = "must be one of: Desktop, Mobile"
+    error_message = "must be one of: \"Desktop\", \"Mobile\""
   }
   validation {
     condition = alltrue([
@@ -584,7 +592,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.post_arg_condition == null || alltrue([for item in item.post_arg_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -600,7 +608,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.post_arg_condition == null || alltrue([for item in item.post_arg_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -608,7 +616,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.query_string_condition == null || alltrue([for item in item.query_string_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -624,7 +632,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.query_string_condition == null || alltrue([for item in item.query_string_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -632,7 +640,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.remote_address_condition == null || alltrue([for item in item.remote_address_condition : (contains(["Any", "GeoMatch", "IPMatch"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, GeoMatch, IPMatch"
+    error_message = "must be one of: \"Any\", \"GeoMatch\", \"IPMatch\""
   }
   validation {
     condition = alltrue([
@@ -648,7 +656,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_body_condition == null || alltrue([for item in item.request_body_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -664,7 +672,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_body_condition == null || alltrue([for item in item.request_body_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -680,7 +688,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_header_condition == null || alltrue([for item in item.request_header_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -696,7 +704,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_header_condition == null || alltrue([for item in item.request_header_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -704,7 +712,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_method_condition == null || (item.request_method_condition.operator == null || (contains(["Equal"], item.request_method_condition.operator))))])
       )
     ])
-    error_message = "must be one of: Equal"
+    error_message = "must be one of: \"Equal\""
   }
   validation {
     condition = alltrue([
@@ -712,7 +720,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_method_condition == null || (alltrue([for x in item.request_method_condition.match_values : contains(["DELETE", "GET", "HEAD", "OPTIONS", "POST", "PUT"], x)])))])
       )
     ])
-    error_message = "must be one of: DELETE, GET, HEAD, OPTIONS, POST, PUT"
+    error_message = "must be one of: \"DELETE\", \"GET\", \"HEAD\", \"OPTIONS\", \"POST\", \"PUT\""
   }
   validation {
     condition = alltrue([
@@ -720,7 +728,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_scheme_condition == null || (item.request_scheme_condition.operator == null || (contains(["Equal"], item.request_scheme_condition.operator))))])
       )
     ])
-    error_message = "must be one of: Equal"
+    error_message = "must be one of: \"Equal\""
   }
   validation {
     condition = alltrue([
@@ -728,7 +736,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_scheme_condition == null || (alltrue([for x in item.request_scheme_condition.match_values : contains(["HTTP", "HTTPS"], x)])))])
       )
     ])
-    error_message = "must be one of: HTTP, HTTPS"
+    error_message = "must be one of: \"HTTP\", \"HTTPS\""
   }
   validation {
     condition = alltrue([
@@ -736,7 +744,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_uri_condition == null || alltrue([for item in item.request_uri_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -752,7 +760,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.request_uri_condition == null || alltrue([for item in item.request_uri_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -760,7 +768,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_extension_condition == null || alltrue([for item in item.url_file_extension_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -776,7 +784,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_extension_condition == null || alltrue([for item in item.url_file_extension_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -784,7 +792,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_name_condition == null || alltrue([for item in item.url_file_name_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\""
   }
   validation {
     condition = alltrue([
@@ -800,7 +808,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_file_name_condition == null || alltrue([for item in item.url_file_name_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -808,7 +816,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_path_condition == null || alltrue([for item in item.url_path_condition : (contains(["Any", "BeginsWith", "Contains", "EndsWith", "Equal", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual", "RegEx", "Wildcard"], item.operator))]))])
       )
     ])
-    error_message = "must be one of: Any, BeginsWith, Contains, EndsWith, Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, RegEx, Wildcard"
+    error_message = "must be one of: \"Any\", \"BeginsWith\", \"Contains\", \"EndsWith\", \"Equal\", \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\", \"RegEx\", \"Wildcard\""
   }
   validation {
     condition = alltrue([
@@ -824,7 +832,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_path_condition == null || alltrue([for item in item.url_path_condition : (item.transforms == null || (alltrue([for x in item.transforms : contains(["Lowercase", "Uppercase"], x)])))]))])
       )
     ])
-    error_message = "must be one of: Lowercase, Uppercase"
+    error_message = "must be one of: \"Lowercase\", \"Uppercase\""
   }
   validation {
     condition = alltrue([
@@ -832,7 +840,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cache_expiration_action == null || (contains(["BypassCache", "Override", "SetIfMissing"], item.cache_expiration_action.behavior)))])
       )
     ])
-    error_message = "must be one of: BypassCache, Override, SetIfMissing"
+    error_message = "must be one of: \"BypassCache\", \"Override\", \"SetIfMissing\""
   }
   validation {
     condition = alltrue([
@@ -848,7 +856,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.cache_key_query_string_action == null || (contains(["Exclude", "ExcludeAll", "Include", "IncludeAll"], item.cache_key_query_string_action.behavior)))])
       )
     ])
-    error_message = "must be one of: Exclude, ExcludeAll, Include, IncludeAll"
+    error_message = "must be one of: \"Exclude\", \"ExcludeAll\", \"Include\", \"IncludeAll\""
   }
   validation {
     condition = alltrue([
@@ -856,7 +864,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.modify_request_header_action == null || alltrue([for item in item.modify_request_header_action : (contains(["Append", "Delete", "Overwrite"], item.action))]))])
       )
     ])
-    error_message = "must be one of: Append, Delete, Overwrite"
+    error_message = "must be one of: \"Append\", \"Delete\", \"Overwrite\""
   }
   validation {
     condition = alltrue([
@@ -864,7 +872,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.modify_response_header_action == null || alltrue([for item in item.modify_response_header_action : (contains(["Append", "Delete", "Overwrite"], item.action))]))])
       )
     ])
-    error_message = "must be one of: Append, Delete, Overwrite"
+    error_message = "must be one of: \"Append\", \"Delete\", \"Overwrite\""
   }
   validation {
     condition = alltrue([
@@ -872,7 +880,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_redirect_action == null || (contains(["Found", "Moved", "PermanentRedirect", "TemporaryRedirect"], item.url_redirect_action.redirect_type)))])
       )
     ])
-    error_message = "must be one of: Found, Moved, PermanentRedirect, TemporaryRedirect"
+    error_message = "must be one of: \"Found\", \"Moved\", \"PermanentRedirect\", \"TemporaryRedirect\""
   }
   validation {
     condition = alltrue([
@@ -880,7 +888,7 @@ EOT
         v.delivery_rule == null || alltrue([for item in v.delivery_rule : (item.url_redirect_action == null || (item.url_redirect_action.protocol == null || (contains(["Http", "Https", "MatchRequest"], item.url_redirect_action.protocol))))])
       )
     ])
-    error_message = "must be one of: Http, Https, MatchRequest"
+    error_message = "must be one of: \"Http\", \"Https\", \"MatchRequest\""
   }
   validation {
     condition = alltrue([
@@ -922,6 +930,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
